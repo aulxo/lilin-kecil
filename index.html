@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#140a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Lilin Kecil — Romantic Gerbera Bouquet</title>
+
+  <!-- Font serif romantis (dengan fallback Palatino/Georgia bila offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <canvas id="scene" aria-label="Animasi buket tiga bunga Gerbera"></canvas>
+
+    <!-- Halaman Pembuka -->
+    <div id="intro" class="intro" role="dialog" aria-label="Halaman pembuka Lilin Kecil">
+      <div class="intro-inner">
+        <div class="intro-ornament">
+          <span class="ornament-line"></span>
+          <span class="ornament-dot"></span>
+          <span class="ornament-line"></span>
+        </div>
+        <h1 class="intro-title">LILIN KECIL</h1>
+        <p class="intro-subtitle">Every little light deserves to bloom.</p>
+        <button id="btnStart" class="btn-start" type="button">
+          <span class="bracket">[</span>&nbsp;&nbsp;MULAI&nbsp;&nbsp;<span class="bracket">]</span>
+        </button>
+        <p class="intro-hint">Ketuk untuk memulai musik &amp; animasi</p>
+      </div>
+    </div>
+
+    <!-- Lirik Sinkron -->
+    <div id="lyricWrap" class="lyric-wrap" aria-live="polite">
+      <p id="lyricText" class="lyric-text"></p>
+      <span id="lyricRule" class="lyric-rule"></span>
+    </div>
+
+    <!-- Bar Kontrol Minimalis -->
+    <div id="playerBar" class="player-bar" aria-label="Kontrol pemutaran musik">
+      <div
+        id="progressTrack"
+        class="progress-track"
+        role="slider"
+        aria-label="Posisi lagu"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        tabindex="0"
+      >
+        <div class="progress-rail">
+          <div id="phaseTicks" class="phase-ticks"></div>
+          <div id="progressFill" class="progress-fill"></div>
+          <div id="progressKnob" class="progress-knob"></div>
+        </div>
+        <div id="progressTooltip" class="progress-tooltip">00:00</div>
+      </div>
+
+      <div class="controls-row">
+        <div class="controls-left">
+          <button id="btnPlayPause" class="icon-btn" type="button" aria-label="Putar atau jeda">
+            <svg id="iconPause" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="5" width="4.5" height="14" rx="1.5" />
+              <rect x="13.5" y="5" width="4.5" height="14" rx="1.5" />
+            </svg>
+            <svg id="iconPlay" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M7.5 5.5v13l11-6.5z" />
+            </svg>
+          </button>
+
+          <button id="btnRestart" class="icon-btn" type="button" aria-label="Ulangi dari awal">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                d="M19 12a7 7 0 1 1-2.2-5.1"
+              />
+              <path d="M16.8 3.6l3.4 4.2-4.8.7z" />
+            </svg>
+          </button>
+
+          <span id="timeLabel" class="time-label">00:00 / 00:32</span>
+        </div>
+
+        <div id="phaseLabel" class="phase-label">Fase 1 · Kertas Buket</div>
+
+        <div class="controls-right">
+          <button id="btnMute" class="icon-btn" type="button" aria-label="Bisukan atau aktifkan suara">
+            <svg id="iconVolOn" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                d="M15.2 9.2a4.2 4.2 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4"
+              />
+            </svg>
+            <svg id="iconVolOff" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+              <path
+                fill="none"
+                stroke="#eb8d88"
+                stroke-width="2"
+                stroke-linecap="round"
+                d="M15.5 9.5l5 5M20.5 9.5l-5 5"
+              />
+            </svg>
+          </button>
+
+          <input
+            id="volumeSlider"
+            class="volume-slider"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.9"
+            aria-label="Volume"
+          />
+
+          <button id="btnFullscreen" class="icon-btn" type="button" aria-label="Layar penuh">
+            <svg id="iconFsEnter" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                d="M8.5 4.5h-4v4M15.5 4.5h4v4M19.5 15.5v4h-4M4.5 15.5v4h4"
+              />
+            </svg>
+            <svg id="iconFsExit" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                d="M4.5 8.5h4v-4M19.5 8.5h-4v-4M15.5 19.5v-4h4M8.5 19.5v-4h-4"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="audioNotice" class="audio-notice" hidden></div>
+
+    <audio id="audio" src="assets/audio/lilin_kecil.mp3" preload="auto" playsinline></audio>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
